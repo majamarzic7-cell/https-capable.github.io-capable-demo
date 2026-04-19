@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cap_able — A Camouflage for Data Privacy</title>
+
+  <link rel="stylesheet" type="text/css" href="./modeldepot.github.io_files/src.186d87c9.css">
+  <script type="text/javascript" async src="./modeldepot.github.io_files/analytics.js"></script>
+  <script type="text/javascript" async src="./modeldepot.github.io_files/js"></script>
+  <script type="text/javascript" async src="./modeldepot.github.io_files/js(1)"></script>
+  <script async src="./modeldepot.github.io_files/js(2)"></script>
+
+  <!-- p5 + dat.GUI (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"
+    integrity="sha512-WoO4Ih0CDOSLYafy22wZD/mcJ7k0ESLqtQsFa6zFKnEUrbtuGU+GkLtVhgt93xa2qewG5gKEC6CWlN8OaCTSVg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    @font-face {
+      font-family: 'Spaceport';
+      src: url('Spaceport_2006.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Trebuchet MS';
+      src: url('trebuc.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #ffffff;
+      --g1: #c45c2e;
+      --g2: #7a6a8a;
+      --g3: #3a8a8a;
+    }
+
+    html, body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Trebuchet MS', Trebuchet, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* grid texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── 3-COLUMN LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr 300px;
+      grid-template-rows: 100vh;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ── LEFT ── */
+    .col-left {
+      padding: 40px 28px 32px 32px;
+      display: flex; flex-direction: column; gap: 20px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .logo-mirror {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      transform: scaleX(-1); display: inline-block; margin-bottom: 6px;
+    }
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(26px, 3vw, 40px);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--g1), var(--g3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1; margin-bottom: 6px;
+    }
+    .tagline {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(9px, 1vw, 11px);
+      letter-spacing: 0.18em; text-transform: uppercase;
+      line-height: 1.9; color: rgba(255,255,255,0.55);
+    }
+
+    .card {
+      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      border-radius: 14px; padding: 2px; flex-shrink: 0;
+    }
+    .card-inner { background: #111; border-radius: 12px; padding: 18px 20px; }
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(9px, 0.9vw, 12px);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 10px;
+    }
+    .card-text {
+      font-size: clamp(11px, 0.9vw, 13px);
+      line-height: 1.75; color: rgba(255,255,255,0.6);
+    }
+    .card-text strong { color: var(--white); }
+
+    .col-left .footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 14px; text-align: right;
+    }
+    .footer-mirror {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(255,255,255,0.12);
+      transform: scaleX(-1) scaleY(-1); display: inline-block;
+    }
+
+    /* ── CENTER — demo lives here ── */
+    .col-center {
+      display: flex; flex-direction: column;
+      padding: 8px; gap: 6px;
+      height: 100vh; overflow: hidden;
+    }
+
+    .demo-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); text-align: center; flex-shrink: 0;
+      padding: 4px 0;
+    }
+
+    .demo-border {
+      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      border-radius: 18px; padding: 3px;
+      flex: 1; display: flex; min-height: 0;
+    }
+
+    /* the actual demo container */
+    #demo-box {
+      background: #000;
+      border-radius: 16px;
+      width: 100%; height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* p5 canvas fills demo-box completely */
+    #demo-box canvas {
+      position: absolute !important;
+      top: 0 !important; left: 0 !important;
+      width: 100% !important; height: 100% !important;
+    }
+
+    /* YOLO injects these — hide the HTML versions, p5 draws them */
+    #loading-message, #error-message, #success-message { display: none !important; }
+
+    /* webcam video — hidden, p5 reads from it */
+    #webcam-wrapper {
+      position: absolute; width: 0; height: 0; overflow: hidden;
+    }
+
+    /* YOLO bounding box divs — still needed for detection coords */
+    .rect {
+      position: absolute;
+      border: 0px solid transparent; /* invisible — p5 draws over them */
+    }
+    .label { display: none; }
+
+    /* hide YOLO's default wrapper styling */
+    .wrapper, .webcam-ui-container { all: unset; }
+
+    /* ── RIGHT ── */
+    .col-right {
+      padding: 40px 32px 32px 28px;
+      display: flex; flex-direction: column; gap: 20px;
+      border-left: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .steps-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .step {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 16px 18px;
+    }
+    .step-num {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(18px, 2vw, 26px);
+      background: linear-gradient(135deg, var(--g1), var(--g3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 6px;
+    }
+    .step-text {
+      font-size: clamp(11px, 0.9vw, 13px);
+      line-height: 1.65; color: rgba(255,255,255,0.55);
+    }
+
+    .cta-block {
+      margin-top: auto;
+      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      border-radius: 14px; padding: 24px 20px; text-align: center;
+    }
+    .cta-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(11px, 1.2vw, 15px);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 10px; line-height: 1.4;
+    }
+    .cta-sub {
+      font-size: clamp(10px, 0.85vw, 12px);
+      color: rgba(255,255,255,0.8); margin-bottom: 16px; line-height: 1.6;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: var(--black); color: var(--white);
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(9px, 0.85vw, 11px);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 11px 22px; border-radius: 4px; text-decoration: none;
+    }
+    .cta-btn:hover { opacity: 0.75; }
+  </style>
+</head>
+<body>
+
+<!-- Required by YOLO bundle -->
+<div id="loading-message"></div>
+<div id="error-message"></div>
+<div id="success-message"></div>
+<div id="status"></div>
+<div class="wrapper" style="display:none">
+  <div class="webcam-ui-container" style="display:none"></div>
+</div>
+
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="col-left">
+    <div>
+      <div class="logo-mirror">@capable.design</div>
+      <div class="logo">Cap_able</div>
+      <div class="tagline">A camouflage<br>for data privacy</div>
+    </div>
+
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-title">What is Cap_able?</div>
+        <p class="card-text">
+          Cap_able designs <strong>clothing that protects you from facial recognition systems.</strong><br><br>
+          Each garment uses adversarial patterns — visual signals woven into the fabric that interfere with how AI detects and classifies the human body.<br><br>
+          <strong>Privacy is not a feature. It is the design.</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-title">How does it work?</div>
+        <p class="card-text">
+          Systems like this one detect people in real time.<br><br>
+          Cap_able garments disrupt this process. The patterns cause the AI to misidentify or fail to classify the wearer as a person.<br><br>
+          <strong>Invisible to the machine. Visible to you.</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-mirror">@capable.design — privacy by design</div>
+    </div>
+  </div>
+
+  <!-- CENTER — YOLO + p5 render here -->
+  <div class="col-center">
+    <div class="demo-label">— live demo — allow camera access —</div>
+    <div class="demo-border">
+      <div id="demo-box">
+
+        <!-- YOLO needs this hidden video element as source -->
+        <div class="webcam-ui-container">
+          <div id="webcam-wrapper">
+            <video autoplay playsinline muted id="webcam" width="554" height="416"></video>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-right">
+    <div class="steps-label">— try it —</div>
+
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-text">Allow camera access when prompted. The AI will begin detecting objects in real time.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-text">Point the camera at yourself. You will be detected as a "person" — a bounding box appears around you.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-text">Now imagine wearing a Cap_able garment. The detection fails. The box disappears. You choose when to be seen.</div>
+    </div>
+
+    <div class="cta-block">
+      <div class="cta-title">Make visibility<br>a choice.</div>
+      <p class="cta-sub">Garments that protect your presence.<br>Crafted in Italy. Engineered for the future.</p>
+      <a href="https://www.capable.design" class="cta-btn">Discover the collection →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- YOLO detection bundle (local) -->
+<script src="./modeldepot.github.io_files/src.08784977.js"></script>
+
+<!-- p5 sketch — targets #demo-box, draws video + emoji bursts -->
+<script>
+  const wordEmojiPairs = {
+    "bicycle":"🚲","car":"🚗","motorcycle":"🏍️","airplane":"✈️","bus":"🚌","train":"🚆",
+    "truck":"🚚","boat":"⛵","traffic light":"🚦","fire hydrant":"🚒","stop sign":"🛑",
+    "parking meter":"🅿️","bench":"🪑","bird":"🐦","cat":"🐱","dog":"🐶","horse":"🐴",
+    "sheep":"🐑","cow":"🐄","elephant":"🐘","bear":"🐻","zebra":"🦓","giraffe":"🦒",
+    "backpack":"🎒","umbrella":"☂️","handbag":"👜","tie":"👔","suitcase":"💼","frisbee":"🥏",
+    "skis":"🎿","snowboard":"🏂","sports ball":"⚽","kite":"🪁","baseball bat":"🏏",
+    "baseball glove":"🥎","skateboard":"🛹","surfboard":"🏄‍♂️","tennis racket":"🎾",
+    "bottle":"🍾","wine glass":"🍷","cup":"☕","fork":"🍴","knife":"🔪","spoon":"🥄",
+    "bowl":"🥣","banana":"🍌","apple":"🍎","sandwich":"🥪","orange":"🍊","broccoli":"🥦",
+    "carrot":"🥕","hot dog":"🌭","pizza":"🍕","donut":"🍩","cake":"🎂","chair":"🪑",
+    "couch":"🛋️","potted plant":"🪴","bed":"🛏️","dining table":"🍽️","toilet":"🚽",
+    "tvmonitor":"📺","laptop":"💻","mouse":"🖱️","remote":"📱","keyboard":"⌨️",
+    "cell phone":"📱","microwave":"🥧","oven":"🍳","toaster":"🍞","sink":"🚰",
+    "refrigerator":"🧊","book":"📖","clock":"🕰️","vase":"🏺","scissors":"✂️",
+    "teddy bear":"🧸","hair drier":"💇‍♀️","toothbrush":"🪥"
+  };
+  const humans = ["👨‍🦲","👩‍🦰","👨‍🦰","👵","👴","👩‍🦱","👨‍🦱","👩","👦","👶"];
+
+  let params = {
+    totalDist: 400, textsz: 32,
+    minEmoji: 5, maxEmoji: 18,
+    minSpeed: 3, maxSpeed: 8, emojiSize: 50
+  };
+
+  let gui;
+  let fallingEmojis = {};
+  let labelText = "";
+  let video;
+
+  // REQUIRED by YOLO bundle — must be in global scope
+  function setupWebcam(webcamElement) {
+    video = createCapture(VIDEO);
+    video.hide();
+  }
+
+  // Get demo box dimensions for canvas sizing
+  function getDemoSize() {
+    const box = document.getElementById('demo-box');
+    return { w: box.offsetWidth, h: box.offsetHeight };
+  }
+
+  function setup() {
+    angleMode(DEGREES);
+    const { w, h } = getDemoSize();
+    const cv = createCanvas(w, h);
+    cv.parent('demo-box');
+
+    gui = new dat.GUI();
+    gui.hide();
+
+    noFill();
+  }
+
+  function drawRect(left, top, w, h, col, lbl) {
+    noFill();
+    strokeWeight(4);
+    stroke(col);
+    const x = left * (width / 554);
+    const y = top * (height / 416);
+    const ww = w * (width / 554);
+    const hh = h * (height / 416);
+    rect(x, y, ww, hh);
+    fill(255);
+    textSize(params.textsz);
+    strokeWeight(2);
+    text(lbl, x, y + params.textsz);
+  }
+
+  function addBurst(className, xx, yy, w, h) {
+    const x = xx * (width / 554);
+    const y = yy * (height / 416);
+    const ww = w * (width / 554);
+    const hh = h * (height / 416);
+
+    if (!fallingEmojis[className]) fallingEmojis[className] = [];
+    if (fallingEmojis[className].length === 0) {
+      let emoji = wordEmojiPairs[className] || "";
+      if (className === "person") emoji = random(humans);
+      const n = Math.floor(random(params.minEmoji, params.maxEmoji));
+      for (let j = 0; j < n; j++) {
+        if (className === "person") emoji = random(humans);
+        const dir = random(0, 360);
+        fallingEmojis[className].push({
+          emoji,
+          directionx: cos(dir), directiony: sin(dir),
+          x: x + ww / 2, y: y + hh / 2,
+          dist: 0, opacity: 255,
+          speed: random(params.minSpeed, params.maxSpeed)
+        });
+      }
+    }
+  }
+
+  function easeInExpo(x) {
+    return x === 0 ? 0 : pow(2, 10 * x - 10);
+  }
+
+  function updateBurst() {
+    for (let cn in fallingEmojis) {
+      for (let i = fallingEmojis[cn].length - 1; i >= 0; i--) {
+        const fe = fallingEmojis[cn][i];
+        fe.y += fe.speed * fe.directionx;
+        fe.x += fe.speed * fe.directiony;
+        fe.dist += fe.speed;
+        fe.opacity = (1 - easeInExpo(fe.dist / params.totalDist)) * 255;
+        if (fe.dist > params.totalDist) { fallingEmojis[cn].splice(i, 1); continue; }
+        noStroke();
+        fill(0, 255, 0, fe.opacity);
+        textSize(params.emojiSize);
+        text(fe.emoji, fe.x, fe.y);
+      }
+      if (fallingEmojis[cn].length === 0) delete fallingEmojis[cn];
+    }
+  }
+
+  function draw() {
+    // draw video feed into canvas
+    if (video) {
+      image(video, 0, 0, width, height);
+    }
+
+    // read YOLO bounding boxes
+    const rectEl = document.querySelector('.rect');
+    if (rectEl) {
+      const rs = getComputedStyle(rectEl);
+      const x = parseFloat(rs.left);
+      const y = parseFloat(rs.top);
+      const w = parseFloat(rs.width);
+      const h = parseFloat(rs.height);
+      const labelEl = rectEl.querySelector('.label');
+      if (labelEl) labelText = labelEl.textContent;
+      const firstWord = labelText.split(" ")[0];
+      const col = firstWord === "person" ? color(255, 0, 0) : color(0, 255, 0);
+      drawRect(x, y, w, h, col, labelText);
+      addBurst(firstWord, x, y, w, h);
+    }
+
+    updateBurst();
+  }
+
+  function windowResized() {
+    const { w, h } = getDemoSize();
+    resizeCanvas(w, h);
+  }
+</script>
+
+</body>
+</html>
